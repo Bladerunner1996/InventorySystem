@@ -1,0 +1,55 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Widgets/Inventory/HoverItem/Inv_HoverItem.h"
+
+#include "Components/Image.h"
+#include "Components/TextBlock.h"
+#include "Items/Inv_InventoryItem.h"
+
+void UInv_HoverItem::SetImageBrush(const FSlateBrush& Brush) const
+{
+	Image_Icon->SetBrush(Brush);   // 为什么const可以调用非const函数？因为Image_Icon是指针，指针本身是const的，但指针指向的对象不是const的
+}
+
+void UInv_HoverItem::UpdateStackCount(int32 Count)
+{
+	StackCount = Count;
+	if (Count>0)
+	{
+		Text_StackCount->SetText(FText::AsNumber(Count));
+		Text_StackCount->SetVisibility(ESlateVisibility::Visible);
+	}
+	else
+	{
+		Text_StackCount->SetVisibility(ESlateVisibility::Collapsed);
+	}
+}
+
+FGameplayTag UInv_HoverItem::GetItemTag() const
+{
+	if (InventoryItem.IsValid())
+	{
+		return InventoryItem->GetItemManifest().GetItemTag();
+	}
+	return FGameplayTag::EmptyTag;  // 如果InventoryItem无效，则返回空标签
+}
+
+void UInv_HoverItem::SetIsStackable(bool bStackable)
+{
+	bIsStackable = bStackable;
+	if (!bStackable)
+	{
+		Text_StackCount->SetVisibility(ESlateVisibility::Collapsed);
+	}
+}
+
+UInv_InventoryItem* UInv_HoverItem::GetInventoryItem() const
+{
+	return InventoryItem.Get();
+}
+
+void UInv_HoverItem::SetInventoryItem(UInv_InventoryItem* Item)
+{
+	InventoryItem = Item;
+}
